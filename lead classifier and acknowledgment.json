@@ -1,0 +1,410 @@
+{
+  "name": "lead classifier and acknowledgment",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "/new-lead",
+        "options": {
+          "rawBody": true,
+          "responseData": ""
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e1a291ec-083c-45a0-a3b0-2f50e6459c76",
+      "name": "Webhook",
+      "webhookId": "2e6898cd-279d-4d66-8e72-cde8c9b43f10"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "66863580-992d-45bf-9024-bfc2a58bd1d4",
+              "leftValue": "={{ $json.body.fullName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "98642469-f262-472c-a52d-83f0bb853662",
+              "leftValue": "={{ $json.body.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "f92ddd71-0693-4564-8d64-75918d0302dd",
+              "leftValue": "={{ $json.body.interest }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "5cb62444-e197-48dc-ae4c-7f14ab0494d8",
+              "leftValue": "={{ $json.body.budgetEstimate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "25947eaf-8fee-4b7e-95f1-ddfd545ae025",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = items[0].json;\n\n// Step 1: Extract from `body` object\nconst body = input.body || {};\nconst budgetRaw = body.budgetEstimate;\nconst interestRaw = body.interest;\n\n// Step 2: Normalize\nconst budget = Number(budgetRaw);\nconst interest = String(interestRaw || \"\").trim().toLowerCase();\n\n// Step 3: Initialize\nlet leadScore = 0;\nlet leadRating = \"cold\";\n\n// Step 4: Scoring logic\nif (budget > 10000) {\n  leadScore += 50;\n} else if (budget > 5000) {\n  leadScore += 30;\n} else {\n  leadScore += 10;\n}\n\nif (interest === \"high\") {\n  leadScore += 30;\n} else if (interest === \"low\") {\n  leadScore += 10;\n}\n\n// Step 5: Lead rating logic\nif (budget > 10000 && interest === \"high\") {\n  leadRating = \"hot\";\n} else if (\n  (budget <= 10000 && budget > 5000 && interest === \"high\") ||\n  (budget > 10000 && interest === \"low\")\n) {\n  leadRating = \"warm\";\n} else {\n  leadRating = \"cold\";\n}\n\n// Step 6: Append results back into input\ninput.body.budgetEstimate = budget;\ninput.body.interest = interest;\ninput.body.leadScore = leadScore;\ninput.body.leadRating = leadRating;\n\nreturn [{ json: input }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -96
+      ],
+      "id": "200b22d7-f465-4487-ac8e-0c00aafa7682",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "185NU-s1rYWhlQmEmduTeATKFeR0iM90T1KJt60509xI",
+          "mode": "list",
+          "cachedResultName": "Job Listings",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/185NU-s1rYWhlQmEmduTeATKFeR0iM90T1KJt60509xI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1238193051,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/185NU-s1rYWhlQmEmduTeATKFeR0iM90T1KJt60509xI/edit#gid=1238193051"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "company": "={{ $json.body.company }}",
+            "budget": "={{ $json.body.budgetEstimate }}",
+            "timestamp": "={{ $json.timestamp }}",
+            "email": "={{ $json.body.email }}",
+            "name": "={{ $json.body.fullName }}",
+            "rating": "={{ $json.body.leadRating }}",
+            "score": "={{ $json.body.leadScore }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "score",
+              "displayName": "score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "rating",
+              "displayName": "rating",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        944,
+        -112
+      ],
+      "id": "2d350ba4-e95d-4357-a03c-c656f144ed66",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "a4JwAv4GfGE8uznw",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = items[0].json;\nlead.timestamp = new Date().toISOString(); // or use .toLocaleString() for readable format\nreturn [{ json: lead }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "09b60521-5360-42d8-b03d-1be265a7d667",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "066e0589-ee96-4708-bb34-72e36a0a472a",
+              "leftValue": "={{ $json.rating }}",
+              "rightValue": "hot",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        -112
+      ],
+      "id": "c7c3b989-2b3f-4c20-be4b-a655d1a2f6a6",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C097KMJ02R4",
+          "mode": "list",
+          "cachedResultName": "sales-alerts"
+        },
+        "text": "=🚨 *High-Value Lead Alert* Name: {{$json[\"name\"]}} Company: {{$json[\"company\"]}} Budget: ${{$json[\"budget\"]}} Score: {{$json[\"score\"]}} Message: {{$json[\"message\"]}}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1360,
+        -128
+      ],
+      "id": "6b1c0156-f89a-40fa-8b9b-cc1a73c69d42",
+      "name": "Send a message",
+      "webhookId": "1d5b0d8b-cff6-4b25-b529-5d01d627c35a",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "xZOYY6RVZzVXlJr6",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('If1').item.json.email }}",
+        "subject": "={{ $('If1').item.json.name }}Thanks for contacting us, ",
+        "emailType": "text",
+        "message": "={{ $('If1').item.json.name }}Hi ,  Thank you for reaching out to us from Hi {{ $json[\"name\"] }},\n\nTh{{ $('If1').item.json.company }}ank you for reaching out to us from \n\n. We’re excited to learn more about how we can help.\nYour interest has been noted, and our team will be in touch shortly.\n\nBest regards,  ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1568,
+        -128
+      ],
+      "id": "0bf131e6-0db1-4425-8b06-170fb184446b",
+      "name": "Send a message1",
+      "webhookId": "25dccd2e-c5ed-412b-ad95-68868a35a282",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WlnmqS7uhI9MMgyn",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "bf3b2bfc-aa78-4b9f-9460-e968017ec003",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9d77e1ab988358f89d9f5b36d2fdce39cbc23eafd7db27bb747d7fc149e45adc"
+  },
+  "id": "42ujhzpqYfaBN6FB",
+  "tags": []
+}
